@@ -1,14 +1,21 @@
+const { port } = require('./config');
 const express = require('express');
-const AppManager = require('./AppManager');
-const { config } = require('./utils');
+const { createStore } = require('./models/store');
+const routes = require('./routes');
 
-const app = express();
-app.use(express.json());
+async function start() {
+    const store = await createStore();
+    const app = express();
+    app.use(express.json());
+    app.use('/api', routes(store));
+    app.use((error, req, res, next) => {
+        if (error.status === 400) return res.status(400).send('Bad Request');
+        res.status(500).send('Erro DB');
+    });
+    app.listen(port, () => console.log('LMS na porta', port));
+}
 
-const manager = new AppManager();
-manager.initDb();
-manager.setupRoutes(app);
-
-app.listen(config.port, () => {
-    console.log(`Frankenstein LMS rodando na porta ${config.port}...`);
+start().catch(() => {
+    console.error('Falha na inicialização do LMS');
+    process.exitCode = 1;
 });

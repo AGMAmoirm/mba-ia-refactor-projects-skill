@@ -1,0 +1,18 @@
+name: mba-04-03-refatoracao
+services:
+  loja:
+    build: ./code-smells-project
+    ports: ["127.0.0.1:${LOJA_PORT:-8431}:5000"]
+    volumes: ["loja:/app/data"]
+    environment:
+      SHOP_DB: /app/data/loja.db
+  cursos:
+    build: ./ecommerce-api-legacy
+    ports: ["127.0.0.1:${CURSOS_PORT:-8432}:3000"]
+  tarefas:
+    build: ./task-manager-api
+    ports: ["127.0.0.1:${TAREFAS_PORT:-8433}:5000"]
+    volumes: ["tarefas:/app/instance"]
+volumes:
+  loja:
+  tarefas:

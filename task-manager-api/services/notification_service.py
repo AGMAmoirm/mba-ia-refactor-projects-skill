@@ -1,3 +1,4 @@
+import os
 import smtplib
 from datetime import datetime
 
@@ -6,8 +7,8 @@ class NotificationService:
         self.notifications = []
         self.email_host = 'smtp.gmail.com'
         self.email_port = 587
-        self.email_user = 'taskmanager@gmail.com'
-        self.email_password = 'senha123'
+        self.email_user = os.getenv("SMTP_USER")
+        self.email_password = os.getenv("SMTP_PASSWORD")
 
     def send_email(self, to, subject, body):
         try:

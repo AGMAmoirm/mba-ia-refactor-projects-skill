@@ -43,10 +43,10 @@ def log_action(action, details=None):
 def parse_date(date_string):
     try:
         return datetime.strptime(date_string, '%Y-%m-%d')
-    except:
+    except (TypeError, ValueError):
         try:
             return datetime.strptime(date_string, '%d/%m/%Y')
-        except:
+        except (TypeError, ValueError):
             return None
 
 def is_valid_color(color):
@@ -61,7 +61,7 @@ def process_task_data(data, existing_task=None):
         title = data['title']
         if title:
             title = title.strip()
-            if len(title) >= 3 and len(title) <= 200:
+            if MIN_TITLE_LENGTH <= len(title) <= MAX_TITLE_LENGTH:
                 result['title'] = title
             else:
                 return None, 'Título deve ter entre 3 e 200 caracteres'
@@ -85,7 +85,7 @@ def process_task_data(data, existing_task=None):
                 result['priority'] = p
             else:
                 return None, 'Prioridade deve ser entre 1 e 5'
-        except:
+        except (TypeError, ValueError):
             return None, 'Prioridade inválida'
 
     if 'due_date' in data:
@@ -111,6 +111,5 @@ VALID_STATUSES = ['pending', 'in_progress', 'done', 'cancelled']
 VALID_ROLES = ['user', 'admin', 'manager']
 MAX_TITLE_LENGTH = 200
 MIN_TITLE_LENGTH = 3
-MIN_PASSWORD_LENGTH = 4
 DEFAULT_PRIORITY = 3
 DEFAULT_COLOR = '#000000'

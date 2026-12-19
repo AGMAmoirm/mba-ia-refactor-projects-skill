@@ -57,6 +57,10 @@ O catálogo cobre segredos expostos, SQL interpolado, classes com múltiplas res
 
 O desafio no LMS foi impedir que duas requisições compartilhassem uma transação na conexão única. As operações passam por uma fila local e o relatório usa uma consulta conjunta. Na loja, o pedido verifica a quantidade acumulada por produto antes de escrever. Em Tarefas, a skill preservou os blueprints e carregou relações em conjunto.
 
+### Parecer independente
+
+O avaliador revisou o commit `0063c95` e aprovou a entrega sem bloqueios. Após o primeiro parecer, delimitamos o diagnóstico nos três relatórios, centralizamos os erros de persistência e reutilizamos Task.is_overdue() no Task Manager. A revisão foi estática. Em ensaio separado, o mesmo commit passou nas 53 requisições em clone limpo e bancos novos, cobrindo 44 combinações de método e rota, inclusive a mudança de atraso após concluir uma tarefa.
+
 ### Checklist de validação
 
 | Critério | Loja | LMS | Tarefas |

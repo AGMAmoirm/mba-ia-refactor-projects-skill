@@ -19,6 +19,10 @@ Base `6d1ce62`. CRITICAL: 3 · HIGH: 1 · MEDIUM: 2 · LOW: 2.
 | P1-7 | LOW | `controllers.py:8-11` | Mensagens de diagnóstico usam print e concatenações locais. | Usar logging parametrizado com contagem, sem incluir dados pessoais. |
 | P1-8 | LOW | `models.py:187-189` | cursor2 descreve a ordem de criação, não seu papel. | Dar nome à consulta de itens ou eliminar o segundo cursor durante o carregamento em lote. |
 
+## Limites do diagnóstico
+
+A leitura estática cobre os arquivos da aplicação na base e os sinais do catálogo. Os ensaios HTTP usam dados de demonstração, em série, e verificam os cenários registrados no log. Concorrência, quedas do processo e indisponibilidade do SQLite ficaram fora do ensaio.
+
 ## Fase 3 · Após confirmação
 
 4 fontes Python. P1-1 e P1-3 ficaram bloqueados em views/routes.py (403). P1-2 usa models/usuarios.py e P1-4 usa database.py. P1-5 e P1-8 foram resolvidos com JOIN em models/pedidos.py. P1-6 foi para models/catalogo.py e P1-7 teve os prints removidos. A suíte verifica cadastro, login, filtros, status, total, estoque e bloqueios.

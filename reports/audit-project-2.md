@@ -18,6 +18,10 @@ Base `6d1ce62`. CRITICAL: 1 · HIGH: 2 · MEDIUM: 2 · LOW: 2.
 | P2-6 | LOW | `src/AppManager.js:29-33` | Nomes locais abreviados confundem identificação de usuário, e-mail e curso. | Preservar as chaves públicas e usar nomes internos descritivos. |
 | P2-7 | LOW | `src/AppManager.js:26` | Uma variável self permite alternar entre o contexto do gerenciador e do callback SQLite. | Encapsular lastID no repositório e remover a captura de this no fluxo de negócio. |
 
+## Limites do diagnóstico
+
+A leitura estática cobre os arquivos da aplicação na base e os sinais do catálogo. Os ensaios HTTP usam dados de demonstração, em série, e verificam os cenários registrados no log. Concorrência, quedas do processo e indisponibilidade do SQLite ficaram fora do ensaio.
+
 ## Fase 3 · Após confirmação
 
 3 fontes JavaScript. P2-1 e P2-6 foram tratados em src/controllers/courses.js. P2-2, P2-4, P2-5 e P2-7 usam src/models/store.js. P2-3 separou src/app.js e src/routes.js dos controllers. A suíte verifica curso ausente, recusa, pagamento, receita e exclusão. A transação tem rollback explícito. O ensaio HTTP de recusa ocorre antes das escritas.

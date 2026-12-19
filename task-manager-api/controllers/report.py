@@ -1,4 +1,3 @@
-from sqlalchemy.exc import SQLAlchemyError
 from flask import request, jsonify
 from database import db
 from sqlalchemy.orm import selectinload
@@ -44,13 +43,9 @@ def create_category():
     category.description = data.get("description", "")
     category.color = data.get("color", "#000000")
 
-    try:
-        db.session.add(category)
-        db.session.commit()
-        return jsonify(category.to_dict()), 201
-    except SQLAlchemyError:
-        db.session.rollback()
-        return jsonify({"error": "Erro ao criar categoria"}), 500
+    db.session.add(category)
+    db.session.commit()
+    return jsonify(category.to_dict()), 201
 
 
 def update_category(cat_id):
@@ -66,12 +61,8 @@ def update_category(cat_id):
     if "color" in data:
         cat.color = data["color"]
 
-    try:
-        db.session.commit()
-        return jsonify(cat.to_dict()), 200
-    except SQLAlchemyError:
-        db.session.rollback()
-        return jsonify({"error": "Erro ao atualizar"}), 500
+    db.session.commit()
+    return jsonify(cat.to_dict()), 200
 
 
 def delete_category(cat_id):
@@ -79,10 +70,6 @@ def delete_category(cat_id):
     if not cat:
         return jsonify({"error": "Categoria não encontrada"}), 404
 
-    try:
-        db.session.delete(cat)
-        db.session.commit()
-        return jsonify({"message": "Categoria deletada"}), 200
-    except SQLAlchemyError:
-        db.session.rollback()
-        return jsonify({"error": "Erro ao deletar"}), 500
+    db.session.delete(cat)
+    db.session.commit()
+    return jsonify({"message": "Categoria deletada"}), 200

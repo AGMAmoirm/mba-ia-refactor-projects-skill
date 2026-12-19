@@ -1,4 +1,3 @@
-from sqlalchemy.exc import SQLAlchemyError
 from flask import request, jsonify
 from database import db
 from models.task import Task
@@ -34,16 +33,7 @@ def get_task(task_id):
     if task:
         data = task.to_dict()
 
-        if task.due_date:
-            if task.due_date < datetime.utcnow():
-                if task.status != "done" and task.status != "cancelled":
-                    data["overdue"] = True
-                else:
-                    data["overdue"] = False
-            else:
-                data["overdue"] = False
-        else:
-            data["overdue"] = False
+        data["overdue"] = task.is_overdue()
         return jsonify(data), 200
     else:
         return jsonify({"error": "Task não encontrada"}), 404
@@ -109,13 +99,9 @@ def create_task():
         else:
             task.tags = tags
 
-    try:
-        db.session.add(task)
-        db.session.commit()
-        return jsonify(task.to_dict()), 201
-    except SQLAlchemyError:
-        db.session.rollback()
-        return jsonify({"error": "Erro ao criar task"}), 500
+    db.session.add(task)
+    db.session.commit()
+    return jsonify(task.to_dict()), 201
 
 
 def update_task(task_id):
@@ -178,12 +164,8 @@ def update_task(task_id):
 
     task.updated_at = datetime.utcnow()
 
-    try:
-        db.session.commit()
-        return jsonify(task.to_dict()), 200
-    except SQLAlchemyError:
-        db.session.rollback()
-        return jsonify({"error": "Erro ao atualizar"}), 500
+    db.session.commit()
+    return jsonify(task.to_dict()), 200
 
 
 def delete_task(task_id):
@@ -191,13 +173,9 @@ def delete_task(task_id):
     if not task:
         return jsonify({"error": "Task não encontrada"}), 404
 
-    try:
-        db.session.delete(task)
-        db.session.commit()
-        return jsonify({"message": "Task deletada com sucesso"}), 200
-    except SQLAlchemyError:
-        db.session.rollback()
-        return jsonify({"error": "Erro ao deletar"}), 500
+    db.session.delete(task)
+    db.session.commit()
+    return jsonify({"message": "Task deletada com sucesso"}), 200
 
 
 def search_tasks():
@@ -242,10 +220,8 @@ def task_stats():
     all_tasks = Task.query.all()
     overdue_count = 0
     for t in all_tasks:
-        if t.due_date:
-            if t.due_date < datetime.utcnow():
-                if t.status != "done" and t.status != "cancelled":
-                    overdue_count = overdue_count + 1
+        if t.is_overdue():
+            overdue_count = overdue_count + 1
 
     stats = {
         "total": total,

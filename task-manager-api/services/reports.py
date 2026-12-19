@@ -26,18 +26,16 @@ def summary_report():
     overdue_count = 0
     overdue_list = []
     for t in all_tasks:
-        if t.due_date:
-            if t.due_date < datetime.utcnow():
-                if t.status != "done" and t.status != "cancelled":
-                    overdue_count = overdue_count + 1
-                    overdue_list.append(
-                        {
-                            "id": t.id,
-                            "title": t.title,
-                            "due_date": str(t.due_date),
-                            "days_overdue": (datetime.utcnow() - t.due_date).days,
-                        }
-                    )
+        if t.is_overdue():
+            overdue_count = overdue_count + 1
+            overdue_list.append(
+                {
+                    "id": t.id,
+                    "title": t.title,
+                    "due_date": str(t.due_date),
+                    "days_overdue": (datetime.utcnow() - t.due_date).days,
+                }
+            )
 
     seven_days_ago = datetime.utcnow() - timedelta(days=7)
     recent_tasks = Task.query.filter(Task.created_at >= seven_days_ago).count()
@@ -125,10 +123,8 @@ def user_report(user):
         if t.priority <= 2:
             high_priority = high_priority + 1
 
-        if t.due_date:
-            if t.due_date < datetime.utcnow():
-                if t.status != "done" and t.status != "cancelled":
-                    overdue = overdue + 1
+        if t.is_overdue():
+            overdue = overdue + 1
 
     report = {
         "user": {

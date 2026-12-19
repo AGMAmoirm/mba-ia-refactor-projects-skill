@@ -1,12 +1,10 @@
 from itsdangerous import URLSafeTimedSerializer
 from flask import current_app
 from sqlalchemy.orm import selectinload
-from sqlalchemy.exc import SQLAlchemyError
 from flask import request, jsonify
 from database import db
 from models.user import User
 from models.task import Task
-from datetime import datetime
 import re
 
 
@@ -79,15 +77,11 @@ def create_user():
     user.set_password(password)
     user.role = role
 
-    try:
-        db.session.add(user)
-        db.session.commit()
+    db.session.add(user)
+    db.session.commit()
 
-        response_data = user.to_dict()
-        return jsonify(response_data), 201
-    except SQLAlchemyError:
-        db.session.rollback()
-        return jsonify({"error": "Erro ao criar usuário"}), 500
+    response_data = user.to_dict()
+    return jsonify(response_data), 201
 
 
 def update_user(user_id):
@@ -124,12 +118,8 @@ def update_user(user_id):
     if "active" in data:
         user.active = data["active"]
 
-    try:
-        db.session.commit()
-        return jsonify(user.to_dict()), 200
-    except SQLAlchemyError:
-        db.session.rollback()
-        return jsonify({"error": "Erro ao atualizar"}), 500
+    db.session.commit()
+    return jsonify(user.to_dict()), 200
 
 
 def delete_user(user_id):
@@ -141,13 +131,9 @@ def delete_user(user_id):
     for t in tasks:
         db.session.delete(t)
 
-    try:
-        db.session.delete(user)
-        db.session.commit()
-        return jsonify({"message": "Usuário deletado com sucesso"}), 200
-    except SQLAlchemyError:
-        db.session.rollback()
-        return jsonify({"error": "Erro ao deletar"}), 500
+    db.session.delete(user)
+    db.session.commit()
+    return jsonify({"message": "Usuário deletado com sucesso"}), 200
 
 
 def get_user_tasks(user_id):
@@ -167,16 +153,7 @@ def get_user_tasks(user_id):
         task_data["created_at"] = str(t.created_at)
         task_data["due_date"] = str(t.due_date) if t.due_date else None
 
-        if t.due_date:
-            if t.due_date < datetime.utcnow():
-                if t.status != "done" and t.status != "cancelled":
-                    task_data["overdue"] = True
-                else:
-                    task_data["overdue"] = False
-            else:
-                task_data["overdue"] = False
-        else:
-            task_data["overdue"] = False
+        task_data["overdue"] = t.is_overdue()
         result.append(task_data)
 
     return jsonify(result), 200

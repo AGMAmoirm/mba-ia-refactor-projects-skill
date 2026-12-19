@@ -93,13 +93,15 @@ def tasks():
     cid = call(port, "/categories", "POST", {"name": email}, 201)["id"]
     call(port, "/categories")
     call(port, f"/categories/{cid}", "PUT", {"name": "Grupo" + email[:8]})
-    body = dict(title="Revisar", user_id=uid, category_id=cid)
+    body = dict(title="Revisar", user_id=uid, category_id=cid, due_date="2020-01-01")
     tid = call(port, "/tasks", "POST", body, 201)["id"]
     assert any(
-        t["id"] == tid and t["user_name"] == "Alterado" for t in call(port, "/tasks")
+        t["id"] == tid and t["user_name"] == "Alterado" and t["overdue"]
+        for t in call(port, "/tasks")
     )
     call(port, f"/tasks/{tid}", "PUT", {"status": "done"})
-    assert call(port, f"/tasks/{tid}")["status"] == "done"
+    updated = call(port, f"/tasks/{tid}")
+    assert updated["status"] == "done" and not updated["overdue"]
     assert call(port, f"/users/{uid}/tasks")
     assert call(port, "/tasks/search?q=Revisar")
     call(port, "/tasks/stats")

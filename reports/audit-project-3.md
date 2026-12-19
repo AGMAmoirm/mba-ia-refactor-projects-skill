@@ -1,0 +1,21 @@
+# Auditoria · task-manager-api
+
+## Fase 1 · Análise
+
+Python · Flask 3.0.0 · Flask-SQLAlchemy · SQLite · gerenciador de tarefas · app.py. Blueprints e modelos já existem. Preservar os registros de rotas; extrair lógica de tarefas e relatórios. Cobrir usuários, login, categorias, busca, estatísticas, relatórios e saúde.
+
+## Fase 2 · Auditoria
+
+Base `6d1ce62`. CRITICAL: 1 · HIGH: 1 · MEDIUM: 3 · LOW: 2.
+
+| ID | Severidade | Arquivo e linhas | Evidência e impacto | Correção e verificação |
+|---|---|---|---|---|
+| P3-1 | CRITICAL | `models/user.py:16-24` | O serializador público inclui o campo de senha armazenado. | Selecionar campos públicos explicitamente e conferir os corpos de todas as rotas de usuário. |
+| P3-2 | HIGH | `app.py:13` | O segredo da aplicação está fixado no código. | Carregar a configuração por ambiente e validar inicialização. |
+| P3-3 | MEDIUM | `routes/task_routes.py:42-51` | A listagem carrega usuário e categoria dentro da iteração sobre tarefas. | Pré-carregar os relacionamentos e comparar a representação pública. |
+| P3-4 | MEDIUM | `routes/user_routes.py:29` | A consulta por chave usa Query.get, API legada no SQLAlchemy 2. | Usar session.get e testar usuário existente e ausente. |
+| P3-5 | MEDIUM | `utils/helpers.py:43-50` | A conversão de datas captura toda exceção. | Restringir a captura ao erro de entrada esperado e testar os dois formatos aceitos. |
+| P3-6 | LOW | `utils/helpers.py:64` | O limite de título é literal mesmo existindo constantes no módulo. | Unificar limites e conferir comprimentos de fronteira. |
+| P3-7 | LOW | `models/user.py:34-38` | O predicado de papel repete a conversão de uma comparação em booleano. | Retornar a comparação diretamente e testar os dois resultados. |
+
+O inventário é uma revisão estática. Os testes funcionais e o mapeamento das correções serão registrados após confirmação da fase 3.

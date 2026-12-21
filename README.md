@@ -77,13 +77,26 @@ Os endpoints administrativos de reset e SQL da loja agora respondem 403. A linha
 
 ## Como Executar
 
-Requisitos para reprodução: Docker Desktop com Compose v2 e Python 3.12 para o cliente HTTP. Na raiz, com as portas 8431 a 8433 disponíveis:
+Use Docker Desktop com Compose v2 e Python 3.12 para o cliente HTTP. Execute os comandos na raiz do repositório com as portas 8431 a 8433 disponíveis.
+
+No PowerShell, use o código de saída do Compose para iniciar a suíte.
+
+```powershell
+docker compose up -d --build --wait
+if ($LASTEXITCODE -eq 0) {
+    python tests/contracts.py
+}
+```
+
+No Bash, encadeie os comandos.
 
 ```sh
-docker compose up -d --build --wait
-python tests/contracts.py
-docker compose ps
+docker compose up -d --build --wait && python3 tests/contracts.py
 ```
+
+O Compose aguarda respostas HTTP válidas dos três serviços. A loja e o gerenciador de tarefas devem retornar `status: ok` em `/health`. O LMS deve responder à consulta de relatório financeiro com uma lista. Se a subida falhar, consulte `docker compose ps` e `docker compose logs` antes de repetir o ensaio.
+
+Na revisão de 21/12/2026, a suíte passou nas 53 chamadas em cada uma das três subidas com bancos novos, sem pausa manual entre a subida e o início dos testes.
 
 Use bancos de demonstração descartáveis. A suíte cria e altera dados e exclui o usuário 2 do LMS. A loja e as tarefas usam volumes próprios. O LMS é mantido em memória durante o processo. Para encerrar os serviços use `docker compose down`. As variáveis LOJA_PORT, CURSOS_PORT e TAREFAS_PORT ajustam as portas do Compose e do teste.
 

@@ -1,16 +1,45 @@
 name: mba-04-03-refatoracao
+x-http-check: &http-check
+  interval: 3s
+  timeout: 3s
+  retries: 15
+  start_period: 5s
+x-flask-check: &flask-check
+  <<: *http-check
+  test:
+    - CMD
+    - python
+    - -c
+    - |
+      import json, sys, urllib.request
+      with urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=2) as response:
+          sys.exit(0 if json.load(response).get('status') == 'ok' else 1)
 services:
   loja:
     build: ./code-smells-project
+    healthcheck: *flask-check
     ports: ["127.0.0.1:${LOJA_PORT:-8431}:5000"]
     volumes: ["loja:/app/data"]
     environment:
       SHOP_DB: /app/data/loja.db
   cursos:
     build: ./ecommerce-api-legacy
+    healthcheck:
+      <<: *http-check
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          fetch('http://127.0.0.1:3000/api/admin/financial-report', {signal: AbortSignal.timeout(2000)})
+            .then(async response => {
+              if (!response.ok || !Array.isArray(await response.json())) process.exitCode = 1;
+            })
+            .catch(() => { process.exitCode = 1; });
     ports: ["127.0.0.1:${CURSOS_PORT:-8432}:3000"]
   tarefas:
     build: ./task-manager-api
+    healthcheck: *flask-check
     ports: ["127.0.0.1:${TAREFAS_PORT:-8433}:5000"]
     volumes: ["tarefas:/app/instance"]
 volumes:

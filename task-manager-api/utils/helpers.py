@@ -1,10 +1,10 @@
-from datetime import datetime
+from datetime import datetime, timezone
 import re
-import os
-import json
-import sys
-import math
-import hashlib
+
+def utc_now():
+    """UTC atual sem tzinfo: substitui datetime.utcnow() (deprecated no Python 3.12)
+    mantendo compatibilidade com colunas DateTime naive ja gravadas."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 def format_date(date_obj):
     if date_obj:
@@ -35,7 +35,7 @@ def generate_id():
 
 def log_action(action, details=None):
 
-    timestamp = datetime.utcnow()
+    timestamp = utc_now()
     print(f"[{timestamp}] ACTION: {action}")
     if details:
         print(f"  DETAILS: {details}")

@@ -9,8 +9,8 @@ def get_todos_usuarios():
     return [dict(row) for row in get_db().execute(PUBLIC)]
 
 
-def get_usuario_por_id(id):
-    row = get_db().execute(PUBLIC + " WHERE id=?", (id,)).fetchone()
+def get_usuario_por_id(usuario_id):
+    row = get_db().execute(PUBLIC + " WHERE id=?", (usuario_id,)).fetchone()
     return dict(row) if row else None
 
 

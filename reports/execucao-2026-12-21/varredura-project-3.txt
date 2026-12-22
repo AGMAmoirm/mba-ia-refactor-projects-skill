@@ -1,0 +1,182 @@
+# scan task-manager-api: 15 arquivos
+
+== AP-01 segredo literal
+app.py:13: app.config['SECRET_KEY'] = '***'
+routes/user_routes.py:210: 'token': '***' + str(user.id)
+seed.py:19: u1.set_password('***')
+seed.py:26: u2.set_password('***')
+seed.py:33: u3.set_password('***')
+services/notification_service.py:10: self.email_password = '***'
+
+== AP-02 SQL concatenado
+(sem ocorrencias)
+
+== AP-04 campo sensivel em serializacao/log/health
+models/user.py:21: 'password': self.password,
+services/notification_service.py:21: print(f"Email enviado para {to}")
+services/notification_service.py:24: print(f"Erro ao enviar email: {str(e)}")
+
+== AP-05 hash fraco / senha em texto
+models/user.py:29: self.password = hashlib.md5(pwd.encode()).hexdigest()
+models/user.py:32: return self.password == hashlib.md5(pwd.encode()).hexdigest()
+
+== AP-06 endpoint admin/execucao arbitraria
+(sem ocorrencias)
+
+== AP-08 dependencia concreta instanciada internamente
+services/notification_service.py:15: server = smtplib.SMTP(self.email_host, self.email_port)
+
+== AP-09 estado global
+(sem ocorrencias)
+
+== AP-10 escritas dependentes (commit/callback)
+routes/report_routes.py:184: db.session.commit()
+routes/report_routes.py:205: db.session.commit()
+routes/report_routes.py:219: db.session.commit()
+routes/task_routes.py:148: db.session.commit()
+routes/task_routes.py:218: db.session.commit()
+routes/task_routes.py:233: db.session.commit()
+routes/user_routes.py:82: db.session.commit()
+routes/user_routes.py:128: db.session.commit()
+routes/user_routes.py:146: db.session.commit()
+seed.py:14: db.session.commit()
+seed.py:37: db.session.commit()
+seed.py:63: db.session.commit()
+seed.py:92: db.session.commit()
+
+== AP-11 debug/config insegura
+app.py:15: CORS(app)
+app.py:34: app.run(debug=True, host='0.0.0.0', port=5000)
+
+== AP-12 consulta em laco
+routes/report_routes.py:56: user_tasks = Task.query.filter_by(user_id=u.id).all()
+routes/report_routes.py:105: user = User.query.get(user_id)
+routes/report_routes.py:163: cat_data['task_count'] = Task.query.filter_by(category_id=c.id).count()
+routes/report_routes.py:192: cat = Category.query.get(cat_id)
+routes/report_routes.py:213: cat = Category.query.get(cat_id)
+routes/task_routes.py:42: user = User.query.get(t.user_id)
+routes/task_routes.py:51: cat = Category.query.get(t.category_id)
+routes/task_routes.py:67: task = Task.query.get(task_id)
+routes/task_routes.py:117: user = User.query.get(user_id)
+routes/task_routes.py:122: cat = Category.query.get(category_id)
+routes/task_routes.py:158: task = Task.query.get(task_id)
+routes/task_routes.py:188: user = User.query.get(data['user_id'])
+routes/task_routes.py:195: cat = Category.query.get(data['category_id'])
+routes/task_routes.py:227: task = Task.query.get(task_id)
+routes/user_routes.py:22: 'task_count': len(u.tasks)
+routes/user_routes.py:29: user = User.query.get(user_id)
+routes/user_routes.py:94: user = User.query.get(user_id)
+routes/user_routes.py:136: user = User.query.get(user_id)
+routes/user_routes.py:155: user = User.query.get(user_id)
+
+== AP-14 captura ampla / erro ignorado / str(e) ao cliente
+routes/report_routes.py:186: except:
+routes/report_routes.py:207: except:
+routes/report_routes.py:221: except:
+routes/task_routes.py:62: except:
+routes/task_routes.py:137: except:
+routes/task_routes.py:151: except Exception as e:
+routes/task_routes.py:153: print(f"Erro ao criar task: {str(e)}")
+routes/task_routes.py:204: except:
+routes/task_routes.py:221: except Exception as e:
+routes/task_routes.py:236: except:
+routes/user_routes.py:87: except Exception as e:
+routes/user_routes.py:89: print(f"ERRO: {str(e)}")
+routes/user_routes.py:130: except:
+routes/user_routes.py:149: except:
+services/notification_service.py:23: except Exception as e:
+services/notification_service.py:24: print(f"Erro ao enviar email: {str(e)}")
+utils/helpers.py:46: except:
+utils/helpers.py:49: except:
+utils/helpers.py:88: except:
+
+== AP-16 APIs deprecated
+models/category.py:11: created_at = db.Column(db.DateTime, default=datetime.utcnow)
+models/task.py:15: created_at = db.Column(db.DateTime, default=datetime.utcnow)
+models/task.py:16: updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+models/task.py:52: if self.due_date < datetime.utcnow():
+models/user.py:14: created_at = db.Column(db.DateTime, default=datetime.utcnow)
+routes/report_routes.py:35: if t.due_date < datetime.utcnow():
+routes/report_routes.py:42: 'days_overdue': (datetime.utcnow() - t.due_date).days
+routes/report_routes.py:45: seven_days_ago = datetime.utcnow() - timedelta(days=7)
+routes/report_routes.py:71: 'generated_at': str(datetime.utcnow()),
+routes/report_routes.py:105: user = User.query.get(user_id)
+routes/report_routes.py:133: if t.due_date < datetime.utcnow():
+routes/report_routes.py:192: cat = Category.query.get(cat_id)
+routes/report_routes.py:213: cat = Category.query.get(cat_id)
+routes/task_routes.py:31: if t.due_date < datetime.utcnow():
+routes/task_routes.py:42: user = User.query.get(t.user_id)
+routes/task_routes.py:51: cat = Category.query.get(t.category_id)
+routes/task_routes.py:67: task = Task.query.get(task_id)
+routes/task_routes.py:72: if task.due_date < datetime.utcnow():
+routes/task_routes.py:117: user = User.query.get(user_id)
+routes/task_routes.py:122: cat = Category.query.get(category_id)
+routes/task_routes.py:158: task = Task.query.get(task_id)
+routes/task_routes.py:188: user = User.query.get(data['user_id'])
+routes/task_routes.py:195: cat = Category.query.get(data['category_id'])
+routes/task_routes.py:215: task.updated_at = datetime.utcnow()
+routes/task_routes.py:227: task = Task.query.get(task_id)
+routes/task_routes.py:285: if t.due_date < datetime.utcnow():
+routes/user_routes.py:29: user = User.query.get(user_id)
+routes/user_routes.py:94: user = User.query.get(user_id)
+routes/user_routes.py:136: user = User.query.get(user_id)
+routes/user_routes.py:155: user = User.query.get(user_id)
+routes/user_routes.py:172: if t.due_date < datetime.utcnow():
+seed.py:66: {'title': 'Implementar autenticação JWT', 'description': 'Adicionar autenticação real com JWT', 'status': 'pending', 'priority': 1, 'user_id': u1.id, 'category_
+seed.py:67: {'title': 'Criar tela de login', 'description': 'Tela de login responsiva', 'status': 'in_progress', 'priority': 2, 'user_id': u2.id, 'category_id': c2.id, 'due
+seed.py:69: {'title': 'Corrigir bug no filtro de busca', 'description': 'Filtro não funciona com caracteres especiais', 'status': 'pending', 'priority': 1, 'user_id': u1.id
+seed.py:70: {'title': 'Adicionar paginação na API', 'description': 'Endpoints retornam todos os registros', 'status': 'pending', 'priority': 3, 'user_id': u1.id, 'category_
+seed.py:74: {'title': 'Configurar monitoramento', 'description': 'Prometheus + Grafana', 'status': 'pending', 'priority': 4, 'user_id': u3.id, 'category_id': c3.id, 'due_da
+services/notification_service.py:35: 'timestamp': datetime.utcnow()
+utils/helpers.py:38: timestamp = datetime.utcnow()
+
+== AP-18 magic numbers
+app.py:34: app.run(debug=True, host='0.0.0.0', port=5000)
+models/task.py:46: if p >= 1 and p <= 5:
+routes/report_routes.py:129: if t.priority <= 2:
+routes/task_routes.py:96: if len(title) < 3:
+routes/task_routes.py:99: if len(title) > 200:
+routes/task_routes.py:113: if priority < 1 or priority > 5:
+routes/task_routes.py:167: if len(data['title']) < 3:
+routes/task_routes.py:169: if len(data['title']) > 200:
+routes/task_routes.py:182: if data['priority'] < 1 or data['priority'] > 5:
+routes/user_routes.py:64: if len(password) < 4:
+routes/user_routes.py:115: if len(data['password']) < 4:
+utils/helpers.py:84: if p >= 1 and p <= 5:
+
+== AP-19 nomes opacos
+routes/report_routes.py:24: p1 = Task.query.filter_by(priority=1).count()
+routes/report_routes.py:25: p2 = Task.query.filter_by(priority=2).count()
+routes/report_routes.py:26: p3 = Task.query.filter_by(priority=3).count()
+routes/report_routes.py:27: p4 = Task.query.filter_by(priority=4).count()
+routes/report_routes.py:28: p5 = Task.query.filter_by(priority=5).count()
+
+== AP-20 print/console.log
+routes/task_routes.py:149: print(f"Task criada: {task.id} - {task.title}")
+routes/task_routes.py:153: print(f"Erro ao criar task: {str(e)}")
+routes/task_routes.py:219: print(f"Task atualizada: {task.id}")
+routes/task_routes.py:234: print(f"Task deletada: {task_id}")
+routes/user_routes.py:83: print(f"Usuário criado: {user.id} - {user.name}")
+routes/user_routes.py:89: print(f"ERRO: {str(e)}")
+routes/user_routes.py:147: print(f"Usuário deletado: {user_id}")
+seed.py:93: print("Seed concluído com sucesso!")
+seed.py:94: print(f"  {User.query.count()} usuários")
+seed.py:95: print(f"  {Category.query.count()} categorias")
+seed.py:96: print(f"  {Task.query.count()} tasks")
+services/notification_service.py:21: print(f"Email enviado para {to}")
+services/notification_service.py:24: print(f"Erro ao enviar email: {str(e)}")
+utils/helpers.py:39: print(f"[{timestamp}] ACTION: {action}")
+utils/helpers.py:41: print(f"  DETAILS: {details}")
+
+== AP-21 imports possivelmente mortos
+app.py:7: import os, sys, json, datetime
+models/task.py:3: import json
+models/user.py:3: import hashlib
+routes/report_routes.py:8: import json
+routes/task_routes.py:7: import json, os, sys, time
+routes/user_routes.py:6: import hashlib, json, re
+utils/helpers.py:3: import os
+utils/helpers.py:4: import json
+utils/helpers.py:5: import sys
+utils/helpers.py:6: import math
+utils/helpers.py:7: import hashlib

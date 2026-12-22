@@ -1,0 +1,77 @@
+# scan ecommerce-api-legacy: 3 arquivos
+
+== AP-01 segredo literal
+src/AppManager.js:18: this.db.run("INSERT INTO users (name, email, pass) VALUES ('***', '***', '***')");
+src/utils.js:3: dbPass: "***",
+src/utils.js:4: paymentGatewayKey: "***",
+
+== AP-02 SQL concatenado
+(sem ocorrencias)
+
+== AP-04 campo sensivel em serializacao/log/health
+src/AppManager.js:45: console.log(`Processando cartão ${cc} na chave ${config.paymentGatewayKey}`);
+
+== AP-05 hash fraco / senha em texto
+src/AppManager.js:2: const { config, logAndCache, badCrypto, totalRevenue } = require('./utils');
+src/AppManager.js:68: let hash = badCrypto(p || "123456");
+src/utils.js:17: function badCrypto(pwd) {
+src/utils.js:20: hash += Buffer.from(pwd).toString('base64').substring(0, 2);
+src/utils.js:25: module.exports = { config, logAndCache, badCrypto, globalCache, totalRevenue };
+
+== AP-06 endpoint admin/execucao arbitraria
+src/AppManager.js:80: app.get('/api/admin/financial-report', (req, res) => {
+
+== AP-08 dependencia concreta instanciada internamente
+src/app.js:8: const manager = new AppManager();
+src/AppManager.js:7: this.db = new sqlite3.Database(':memory:');
+
+== AP-09 estado global
+src/utils.js:9: let globalCache = {};
+src/utils.js:10: let totalRevenue = 0;
+src/utils.js:14: globalCache[key] = data;
+src/utils.js:25: module.exports = { config, logAndCache, badCrypto, globalCache, totalRevenue };
+
+== AP-10 escritas dependentes (commit/callback)
+src/AppManager.js:20: this.db.run("INSERT INTO enrollments (user_id, course_id) VALUES (1, 1)");
+src/AppManager.js:21: this.db.run("INSERT INTO payments (enrollment_id, amount, status) VALUES (1, 997.00, 'PAID')");
+src/AppManager.js:50: this.db.run("INSERT INTO enrollments (user_id, course_id) VALUES (?, ?)", [userId, cid], function(err) {
+src/AppManager.js:54: self.db.run("INSERT INTO payments (enrollment_id, amount, status) VALUES (?, ?, ?)", [enrId, course.price, status], function(err) {
+src/AppManager.js:57: self.db.run("INSERT INTO audit_logs (action, created_at) VALUES (?, datetime('now'))", [`Checkout curso ${cid} por ${userId}`], (err) => {
+
+== AP-11 debug/config insegura
+(sem ocorrencias)
+
+== AP-12 consulta em laco
+src/AppManager.js:89: courses.forEach(c => {
+src/AppManager.js:92: this.db.all("SELECT * FROM enrollments WHERE course_id = ?", [c.id], (err, enrollments) => {
+src/AppManager.js:102: enrollments.forEach(enr => {
+src/AppManager.js:106: this.db.get("SELECT amount, status FROM payments WHERE enrollment_id = ?", [enr.id], (err, payment) => {
+
+== AP-14 captura ampla / erro ignorado / str(e) ao cliente
+src/AppManager.js:57: self.db.run("INSERT INTO audit_logs (action, created_at) VALUES (?, datetime('now'))", [`Checkout curso ${cid} por ${userId}`], (err) => {
+src/AppManager.js:133: this.db.run("DELETE FROM users WHERE id = ?", [id], (err) => {
+
+== AP-16 APIs deprecated
+(sem ocorrencias)
+
+== AP-18 magic numbers
+src/AppManager.js:46: let status = cc.startsWith("4") ? "PAID" : "DENIED";
+src/utils.js:19: for(let i = 0; i < 10000; i++) {
+
+== AP-19 nomes opacos
+src/AppManager.js:26: const self = this;
+src/AppManager.js:29: let u = req.body.usr;
+src/AppManager.js:30: let e = req.body.eml;
+src/AppManager.js:31: let p = req.body.pwd;
+src/AppManager.js:32: let cid = req.body.c_id;
+src/AppManager.js:33: let cc = req.body.card;
+
+== AP-20 print/console.log
+src/app.js:13: console.log(`Frankenstein LMS rodando na porta ${config.port}...`);
+src/AppManager.js:45: console.log(`Processando cartão ${cc} na chave ${config.paymentGatewayKey}`);
+src/utils.js:13: console.log(`[LOG] Salvando no cache: ${key}`);
+
+== AP-21 imports possivelmente mortos
+src/AppManager.js:2: const { config, logAndCache, badCrypto, totalRevenue } = require('./utils');
+src/utils.js:10: let totalRevenue = 0;
+src/utils.js:25: module.exports = { config, logAndCache, badCrypto, globalCache, totalRevenue };

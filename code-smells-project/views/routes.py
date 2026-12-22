@@ -1,75 +1,75 @@
 from flask import Blueprint, jsonify
-import controllers
+from controllers import pedidos, produtos, sistema, usuarios
 
 routes = Blueprint("loja", __name__)
 
 routes.add_url_rule(
-    "/produtos", "listar_produtos", controllers.listar_produtos, methods=["GET"]
+    "/produtos", "listar_produtos", produtos.listar_produtos, methods=["GET"]
 )
 routes.add_url_rule(
-    "/produtos/busca", "buscar_produtos", controllers.buscar_produtos, methods=["GET"]
+    "/produtos/busca", "buscar_produtos", produtos.buscar_produtos, methods=["GET"]
 )
 routes.add_url_rule(
-    "/produtos/<int:id>", "buscar_produto", controllers.buscar_produto, methods=["GET"]
+    "/produtos/<int:produto_id>", "buscar_produto", produtos.buscar_produto, methods=["GET"]
 )
 routes.add_url_rule(
-    "/produtos", "criar_produto", controllers.criar_produto, methods=["POST"]
+    "/produtos", "criar_produto", produtos.criar_produto, methods=["POST"]
 )
 routes.add_url_rule(
-    "/produtos/<int:id>",
+    "/produtos/<int:produto_id>",
     "atualizar_produto",
-    controllers.atualizar_produto,
+    produtos.atualizar_produto,
     methods=["PUT"],
 )
 routes.add_url_rule(
-    "/produtos/<int:id>",
+    "/produtos/<int:produto_id>",
     "deletar_produto",
-    controllers.deletar_produto,
+    produtos.deletar_produto,
     methods=["DELETE"],
 )
 
 routes.add_url_rule(
-    "/usuarios", "listar_usuarios", controllers.listar_usuarios, methods=["GET"]
+    "/usuarios", "listar_usuarios", usuarios.listar_usuarios, methods=["GET"]
 )
 routes.add_url_rule(
-    "/usuarios/<int:id>", "buscar_usuario", controllers.buscar_usuario, methods=["GET"]
+    "/usuarios/<int:usuario_id>", "buscar_usuario", usuarios.buscar_usuario, methods=["GET"]
 )
 routes.add_url_rule(
-    "/usuarios", "criar_usuario", controllers.criar_usuario, methods=["POST"]
+    "/usuarios", "criar_usuario", usuarios.criar_usuario, methods=["POST"]
 )
-routes.add_url_rule("/login", "login", controllers.login, methods=["POST"])
+routes.add_url_rule("/login", "login", usuarios.login, methods=["POST"])
 
 routes.add_url_rule(
-    "/pedidos", "criar_pedido", controllers.criar_pedido, methods=["POST"]
+    "/pedidos", "criar_pedido", pedidos.criar_pedido, methods=["POST"]
 )
 routes.add_url_rule(
     "/pedidos",
     "listar_todos_pedidos",
-    controllers.listar_todos_pedidos,
+    pedidos.listar_todos_pedidos,
     methods=["GET"],
 )
 routes.add_url_rule(
     "/pedidos/usuario/<int:usuario_id>",
     "listar_pedidos_usuario",
-    controllers.listar_pedidos_usuario,
+    pedidos.listar_pedidos_usuario,
     methods=["GET"],
 )
 routes.add_url_rule(
     "/pedidos/<int:pedido_id>/status",
     "atualizar_status_pedido",
-    controllers.atualizar_status_pedido,
+    pedidos.atualizar_status_pedido,
     methods=["PUT"],
 )
 
 routes.add_url_rule(
     "/relatorios/vendas",
     "relatorio_vendas",
-    controllers.relatorio_vendas,
+    pedidos.relatorio_vendas,
     methods=["GET"],
 )
 
 routes.add_url_rule(
-    "/health", "health_check", controllers.health_check, methods=["GET"]
+    "/health", "health_check", sistema.health_check, methods=["GET"]
 )
 
 

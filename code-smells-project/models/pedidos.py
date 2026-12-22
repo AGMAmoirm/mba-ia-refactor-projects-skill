@@ -1,5 +1,16 @@
 from database import get_db
 
+STATUS_VALIDOS = ("pendente", "aprovado", "enviado", "entregue", "cancelado")
+# (faturamento mínimo exclusivo, taxa de desconto), da maior faixa para a menor
+FAIXAS_DESCONTO = ((10000, 0.10), (5000, 0.05), (1000, 0.02))
+
+
+def calcular_desconto(faturamento):
+    for limite, taxa in FAIXAS_DESCONTO:
+        if faturamento > limite:
+            return faturamento * taxa
+    return 0
+
 
 def relatorio_vendas():
     db = get_db()
@@ -22,13 +33,7 @@ def relatorio_vendas():
     cursor.execute("SELECT COUNT(*) FROM pedidos WHERE status = 'cancelado'")
     cancelados = cursor.fetchone()[0]
 
-    desconto = 0
-    if faturamento > 10000:
-        desconto = faturamento * 0.1
-    elif faturamento > 5000:
-        desconto = faturamento * 0.05
-    elif faturamento > 1000:
-        desconto = faturamento * 0.02
+    desconto = calcular_desconto(faturamento)
 
     return {
         "total_pedidos": total_pedidos,

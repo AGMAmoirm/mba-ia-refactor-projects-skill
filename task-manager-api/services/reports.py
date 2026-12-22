@@ -1,8 +1,9 @@
 from sqlalchemy.orm import selectinload
+from utils.helpers import utc_now
 from models.task import Task
 from models.user import User
 from models.category import Category
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 
 def summary_report():
@@ -33,11 +34,11 @@ def summary_report():
                     "id": t.id,
                     "title": t.title,
                     "due_date": str(t.due_date),
-                    "days_overdue": (datetime.utcnow() - t.due_date).days,
+                    "days_overdue": (utc_now() - t.due_date).days,
                 }
             )
 
-    seven_days_ago = datetime.utcnow() - timedelta(days=7)
+    seven_days_ago = utc_now() - timedelta(days=7)
     recent_tasks = Task.query.filter(Task.created_at >= seven_days_ago).count()
 
     recent_done = Task.query.filter(
@@ -66,7 +67,7 @@ def summary_report():
         )
 
     report = {
-        "generated_at": str(datetime.utcnow()),
+        "generated_at": str(utc_now()),
         "overview": {
             "total_tasks": total_tasks,
             "total_users": total_users,

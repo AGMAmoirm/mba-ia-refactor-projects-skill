@@ -1,0 +1,41 @@
+# Integridade das cópias da base 6d1ce62 usadas na execução (sha256 antes e depois das Fases 1 e 2)
+# Comando: find . -type f -not -path './.claude/*' | sort | xargs sha256sum
+
+## code-smells-project
+ee80edce8779dc0727330c980e54b6ddbe11547ae5ae5c8571a655147bc44249 *./README.md
+b106b109bf2d2114a23cfa2be91f4654781a75239350fc64844217ba7e394ee6 *./app.py
+edff36072f19b4b8e471bf6aa35cca0ffaa09495636a7d9bcc807447bb7eefd6 *./controllers.py
+2327fd05c963f243c86182287141d264f2960ff8c8a3512cb95ef13cf91fd4d7 *./database.py
+6ade3bca1638a7a3a26c565d3dd34f0eb4f34db2615e57315bb5373c4789f111 *./models.py
+9920665bd7c8d475dee2eee94465f9f02b2ecd834b1975a058a0206cd91cdde4 *./requirements.txt
+=> depois: idêntico (diff vazio; nenhum arquivo da aplicação criado, alterado ou removido)
+
+## ecommerce-api-legacy
+e239a8b5dc4b1c413ba21add9869695a4ac7d43e2ab73e499c1a1d688de5ea81 *./README.md
+48d118298db6167b494ae20d87a0ddfdb0e60812aa198e4d746a5971f4b36e39 *./api.http
+82ac34e44f3a7c82893cdb99715fa851e3d66f6342fbb15c406a2a20c20c303a *./package-lock.json
+58a14b9ab83c508a285abbcc1787d64090534502bbf2d3eda12053eb24e78d90 *./package.json
+5906937cfd56420a25b42abcead09f520bbf133030c7b1f816b0b374501cea36 *./src/AppManager.js
+bf2c87f0ad5604772058c5a9cb758841d2df5c314b7b644bbf4a3c8c75474fc3 *./src/app.js
+0739b7facd3bdee5cb0e70c0e8fc00b220a2d9151c0cef9512d1a26d994a4390 *./src/utils.js
+=> depois: idêntico (diff vazio; nenhum arquivo da aplicação criado, alterado ou removido)
+
+## task-manager-api
+e67ebf77375cf0e8a535389a077b0ac80353d6378276f0942576d3a911944f37 *./README.md
+a28ac584fb04b9a74d193e812dfed9e8178a4546f3afd8755d4fdc72a7e797fa *./app.py
+5f9ab7b94bdecc149ae3bb18ba50d60b07462c4c41a3a18809adfd43f089a89c *./database.py
+89d61649a4486ec71bbf6292b34a39bf204490005a0672d9bd6329ecba2cb1ed *./models/__init__.py
+8df4c96dfcb1b3aa6be86ffae32168aeec431f58927622490e744af449b0d1f4 *./models/category.py
+eb120e934f34488dd1cc1fd40a41e31d4fb2c0a0e4ba8d9e4c70c7d90f9c0a04 *./models/task.py
+e689d4337dad4c4327a58327718687a46ef49c0ee934fafb109dab51ce4667ec *./models/user.py
+c56cbf059924e9a56ae63017cac7861ded0cfbdee88792d59d0b8f99bd789f00 *./requirements.txt
+7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6 *./routes/__init__.py
+2a5f9fa1a15a3e1520e4e8ed722f83ef233a261a40c15b0f057c4ae3679bd341 *./routes/report_routes.py
+3e7ae78b93f29baef102d1ff5a74d3dabe39c827c6a6a33c1dff2098c46cf89b *./routes/task_routes.py
+ffb128db5f89a8276cf1561d6d529d377127c6a331c7bf263361126eed46a20c *./routes/user_routes.py
+57986fdf9dfa0b47edb40f0919f0f6d4c1ab5c4bc2fb72689176262cb34881c6 *./seed.py
+7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6 *./services/__init__.py
+1c5f6b74cd562eb5a6e8c06b66c836ba7692ade1aa15c04d44ffa331fdea34e8 *./services/notification_service.py
+7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6 *./utils/__init__.py
+62f0e0a67f873022741bde69888ac66da0ec9397010c254ce83446d6d52f1810 *./utils/helpers.py
+=> depois: idêntico (diff vazio; nenhum arquivo da aplicação criado, alterado ou removido)

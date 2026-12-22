@@ -1,9 +1,9 @@
 async function checkout(store, req, res) {
-    const { usr: name, eml: email, c_id: courseId, card } = req.body;
+    const { usr: name, eml: email, pwd: password, c_id: courseId, card } = req.body;
     if (!name || !email || !courseId || !card || typeof card !== 'string') {
         return res.status(400).send('Bad Request');
     }
-    const result = await store.enroll({ name, email, courseId, approved: card.startsWith('4') });
+    const result = await store.enroll({ name, email, password, courseId, card });
     if (!result) return res.status(404).send('Curso não encontrado');
     if (result.denied) return res.status(400).send('Pagamento recusado');
     res.json({ msg: 'Sucesso', enrollment_id: result.id });

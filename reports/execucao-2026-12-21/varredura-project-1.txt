@@ -1,0 +1,187 @@
+# scan code-smells-project: 4 arquivos
+
+== AP-01 segredo literal
+app.py:7: app.config["SECRET_KEY"] = "***"
+controllers.py:289: "secret_key": "***"
+database.py:76: ("***", "***", "***", "***"),
+database.py:77: ("***", "***", "***", "***"),
+database.py:78: ("***", "***", "***", "***"),
+
+== AP-02 SQL concatenado
+controllers.py:11: print("ERRO: " + str(e))
+controllers.py:57: print("Produto criado com ID: " + str(id))
+controllers.py:61: print("ERRO ao criar produto: " + str(e))
+controllers.py:208: print("ENVIANDO EMAIL: Pedido " + str(resultado["pedido_id"]) + " criado para usuario " + str(usuario_id))
+controllers.py:219: print("ERRO CRITICO ao criar pedido: " + str(e))
+models.py:28: cursor.execute("SELECT * FROM produtos WHERE id = " + str(id))
+models.py:59: "', preco = " + str(preco) + ", estoque = " + str(estoque) +
+models.py:60: ", categoria = '" + categoria + "' WHERE id = " + str(id)
+models.py:68: cursor.execute("DELETE FROM produtos WHERE id = " + str(id))
+models.py:92: cursor.execute("SELECT * FROM usuarios WHERE id = " + str(id))
+models.py:140: cursor.execute("SELECT * FROM produtos WHERE id = " + str(item["produto_id"]))
+models.py:149: "INSERT INTO pedidos (usuario_id, status, total) VALUES (" +
+models.py:155: cursor.execute("SELECT preco FROM produtos WHERE id = " + str(item["produto_id"]))
+models.py:158: "INSERT INTO itens_pedido (pedido_id, produto_id, quantidade, preco_unitario) VALUES (" +
+models.py:164: "UPDATE produtos SET estoque = estoque - " + str(item["quantidade"]) +
+models.py:165: " WHERE id = " + str(item["produto_id"])
+models.py:174: cursor.execute("SELECT * FROM pedidos WHERE usuario_id = " + str(usuario_id))
+models.py:188: cursor2.execute("SELECT * FROM itens_pedido WHERE pedido_id = " + str(row["id"]))
+models.py:192: cursor3.execute("SELECT nome FROM produtos WHERE id = " + str(item["produto_id"]))
+models.py:220: cursor2.execute("SELECT * FROM itens_pedido WHERE pedido_id = " + str(row["id"]))
+models.py:224: cursor3.execute("SELECT nome FROM produtos WHERE id = " + str(item["produto_id"]))
+models.py:280: "UPDATE pedidos SET status = '" + novo_status + "' WHERE id = " + str(pedido_id)
+models.py:291: query += " AND (nome LIKE '%" + termo + "%' OR descricao LIKE '%" + termo + "%')"
+models.py:293: query += " AND categoria = '" + categoria + "'"
+models.py:295: query += " AND preco >= " + str(preco_min)
+models.py:297: query += " AND preco <= " + str(preco_max)
+
+== AP-04 campo sensivel em serializacao/log/health
+controllers.py:161: print("Usuário criado: " + email)
+controllers.py:179: print("Login bem-sucedido: " + email)
+controllers.py:182: print("Login falhou: " + email)
+controllers.py:208: print("ENVIANDO EMAIL: Pedido " + str(resultado["pedido_id"]) + " criado para usuario " + str(usuario_id))
+controllers.py:287: "db_path": "loja.db",
+controllers.py:288: "debug": True,
+controllers.py:289: "secret_key": "***"
+models.py:83: "senha": row["senha"],
+models.py:99: "senha": row["senha"],
+
+== AP-05 hash fraco / senha em texto
+models.py:110: "SELECT * FROM usuarios WHERE email = '" + email + "' AND senha = '" + senha + "'"
+
+== AP-06 endpoint admin/execucao arbitraria
+app.py:47: @app.route("/admin/reset-db", methods=["POST"])
+app.py:59: @app.route("/admin/query", methods=["POST"])
+app.py:69: cursor.execute(query)
+models.py:299: cursor.execute(query)
+
+== AP-08 dependencia concreta instanciada internamente
+database.py:10: db_connection = sqlite3.connect(db_path, check_same_thread=False)
+
+== AP-09 estado global
+database.py:4: db_connection = None
+database.py:8: global db_connection
+database.py:10: db_connection = sqlite3.connect(db_path, check_same_thread=False)
+
+== AP-10 escritas dependentes (commit/callback)
+app.py:55: db.commit()
+app.py:75: db.commit()
+database.py:54: db_connection.commit()
+database.py:84: db_connection.commit()
+models.py:51: db.commit()
+models.py:62: db.commit()
+models.py:69: db.commit()
+models.py:130: db.commit()
+models.py:168: db.commit()
+models.py:282: db.commit()
+
+== AP-11 debug/config insegura
+app.py:8: app.config["DEBUG"] = True
+app.py:9: CORS(app)
+app.py:88: app.run(host="0.0.0.0", port=5000, debug=True)
+controllers.py:288: "debug": True,
+
+== AP-12 consulta em laco
+models.py:188: cursor2.execute("SELECT * FROM itens_pedido WHERE pedido_id = " + str(row["id"]))
+models.py:192: cursor3.execute("SELECT nome FROM produtos WHERE id = " + str(item["produto_id"]))
+models.py:220: cursor2.execute("SELECT * FROM itens_pedido WHERE pedido_id = " + str(row["id"]))
+models.py:224: cursor3.execute("SELECT nome FROM produtos WHERE id = " + str(item["produto_id"]))
+
+== AP-14 captura ampla / erro ignorado / str(e) ao cliente
+app.py:77: except Exception as e:
+app.py:78: return jsonify({"erro": str(e)}), 500
+controllers.py:10: except Exception as e:
+controllers.py:11: print("ERRO: " + str(e))
+controllers.py:12: return jsonify({"erro": str(e)}), 500
+controllers.py:21: except Exception as e:
+controllers.py:22: return jsonify({"erro": str(e)}), 500
+controllers.py:60: except Exception as e:
+controllers.py:61: print("ERRO ao criar produto: " + str(e))
+controllers.py:62: return jsonify({"erro": str(e)}), 500
+controllers.py:95: except Exception as e:
+controllers.py:96: return jsonify({"erro": str(e)}), 500
+controllers.py:108: except Exception as e:
+controllers.py:109: return jsonify({"erro": str(e)}), 500
+controllers.py:125: except Exception as e:
+controllers.py:126: return jsonify({"erro": str(e)}), 500
+controllers.py:133: except Exception as e:
+controllers.py:134: return jsonify({"erro": str(e)}), 500
+controllers.py:143: except Exception as e:
+controllers.py:144: return jsonify({"erro": str(e)}), 500
+controllers.py:164: except Exception as e:
+controllers.py:165: return jsonify({"erro": str(e)}), 500
+controllers.py:185: except Exception as e:
+controllers.py:186: return jsonify({"erro": str(e)}), 500
+controllers.py:218: except Exception as e:
+controllers.py:219: print("ERRO CRITICO ao criar pedido: " + str(e))
+controllers.py:220: return jsonify({"erro": str(e)}), 500
+controllers.py:226: except Exception as e:
+controllers.py:227: return jsonify({"erro": str(e)}), 500
+controllers.py:234: except Exception as e:
+controllers.py:235: return jsonify({"erro": str(e)}), 500
+controllers.py:254: except Exception as e:
+controllers.py:255: return jsonify({"erro": str(e)}), 500
+controllers.py:261: except Exception as e:
+controllers.py:262: return jsonify({"erro": str(e)}), 500
+controllers.py:291: except Exception as e:
+controllers.py:292: return jsonify({"status": "erro", "detalhes": str(e)}), 500
+
+== AP-16 APIs deprecated
+(sem ocorrencias)
+
+== AP-18 magic numbers
+app.py:85: print("Rodando em http://localhost:5000")
+app.py:88: app.run(host="0.0.0.0", port=5000, debug=True)
+controllers.py:49: if len(nome) > 200:
+models.py:257: if faturamento > 10000:
+models.py:258: desconto = faturamento * 0.1
+models.py:259: elif faturamento > 5000:
+models.py:260: desconto = faturamento * 0.05
+models.py:261: elif faturamento > 1000:
+models.py:262: desconto = faturamento * 0.02
+
+== AP-19 nomes opacos
+controllers.py:14: def buscar_produto(id):
+controllers.py:64: def atualizar_produto(id):
+controllers.py:98: def deletar_produto(id):
+controllers.py:136: def buscar_usuario(id):
+models.py:24: def get_produto_por_id(id):
+models.py:54: def atualizar_produto(id, nome, descricao, preco, estoque, categoria):
+models.py:65: def deletar_produto(id):
+models.py:89: def get_usuario_por_id(id):
+models.py:187: cursor2 = db.cursor()
+models.py:188: cursor2.execute("SELECT * FROM itens_pedido WHERE pedido_id = " + str(row["id"]))
+models.py:189: itens = cursor2.fetchall()
+models.py:191: cursor3 = db.cursor()
+models.py:192: cursor3.execute("SELECT nome FROM produtos WHERE id = " + str(item["produto_id"]))
+models.py:193: prod = cursor3.fetchone()
+models.py:219: cursor2 = db.cursor()
+models.py:220: cursor2.execute("SELECT * FROM itens_pedido WHERE pedido_id = " + str(row["id"]))
+models.py:221: itens = cursor2.fetchall()
+models.py:223: cursor3 = db.cursor()
+models.py:224: cursor3.execute("SELECT nome FROM produtos WHERE id = " + str(item["produto_id"]))
+models.py:225: prod = cursor3.fetchone()
+
+== AP-20 print/console.log
+app.py:56: print("!!! BANCO DE DADOS RESETADO !!!")
+app.py:83: print("=" * 50)
+app.py:84: print("SERVIDOR INICIADO")
+app.py:85: print("Rodando em http://localhost:5000")
+app.py:86: print("=" * 50)
+controllers.py:8: print("Listando " + str(len(produtos)) + " produtos")
+controllers.py:11: print("ERRO: " + str(e))
+controllers.py:57: print("Produto criado com ID: " + str(id))
+controllers.py:61: print("ERRO ao criar produto: " + str(e))
+controllers.py:106: print("Produto " + str(id) + " deletado")
+controllers.py:161: print("Usuário criado: " + email)
+controllers.py:179: print("Login bem-sucedido: " + email)
+controllers.py:182: print("Login falhou: " + email)
+controllers.py:208: print("ENVIANDO EMAIL: Pedido " + str(resultado["pedido_id"]) + " criado para usuario " + str(usuario_id))
+controllers.py:209: print("ENVIANDO SMS: Seu pedido foi recebido!")
+controllers.py:210: print("ENVIANDO PUSH: Novo pedido recebido pelo sistema")
+controllers.py:219: print("ERRO CRITICO ao criar pedido: " + str(e))
+controllers.py:248: print("NOTIFICAÇÃO: Pedido " + str(pedido_id) + " foi aprovado! Preparar envio.")
+controllers.py:250: print("NOTIFICAÇÃO: Pedido " + str(pedido_id) + " cancelado. Devolver estoque.")
+
+== AP-21 imports possivelmente mortos
+database.py:2: import os

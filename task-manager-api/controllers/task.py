@@ -1,4 +1,5 @@
 from flask import request, jsonify
+from utils.helpers import utc_now
 from database import db
 from models.task import Task
 from models.user import User
@@ -162,7 +163,7 @@ def update_task(task_id):
         else:
             task.tags = data["tags"]
 
-    task.updated_at = datetime.utcnow()
+    task.updated_at = utc_now()
 
     db.session.commit()
     return jsonify(task.to_dict()), 200

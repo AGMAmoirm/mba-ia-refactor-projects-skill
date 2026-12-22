@@ -1,5 +1,5 @@
 from database import db
-from datetime import datetime
+from utils.helpers import utc_now
 
 class Task(db.Model):
     __tablename__ = 'tasks'
@@ -11,8 +11,8 @@ class Task(db.Model):
     priority = db.Column(db.Integer, default=3)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
     category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utc_now)
+    updated_at = db.Column(db.DateTime, default=utc_now, onupdate=utc_now)
     due_date = db.Column(db.DateTime, nullable=True)
     tags = db.Column(db.String(500), nullable=True)
 
@@ -49,6 +49,6 @@ class Task(db.Model):
     def is_overdue(self):
         return (
             self.due_date is not None
-            and self.due_date < datetime.utcnow()
+            and self.due_date < utc_now()
             and self.status not in ("done", "cancelled")
         )
